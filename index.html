@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Accounting Dashboard</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+body{
+  margin:0;
+  font-family:'Poppins', sans-serif;
+  background:#0f172a;
+  color:white;
+  display:flex;
+}
+
+.sidebar{
+  width:250px;
+  height:100vh;
+  background:#020617;
+  padding:20px;
+  position:fixed;
+}
+
+.sidebar h2{ color:#38bdf8; }
+
+.sidebar a{
+  display:block;
+  color:#cbd5e1;
+  margin:15px 0;
+  text-decoration:none;
+}
+
+.main{
+  margin-left:250px;
+  padding:30px;
+  width:100%;
+}
+
+.cards{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:20px;
+}
+
+.card{
+  background:#020617;
+  padding:20px;
+  border-radius:15px;
+}
+
+.card h3{ color:#38bdf8; }
+
+form input, form select{
+  padding:10px;
+  margin:5px;
+  border-radius:8px;
+  border:none;
+}
+
+button{
+  padding:10px 15px;
+  border:none;
+  border-radius:8px;
+  background:#38bdf8;
+  cursor:pointer;
+}
+
+table{
+  width:100%;
+  margin-top:20px;
+  border-collapse:collapse;
+}
+
+th, td{
+  padding:10px;
+  border-bottom:1px solid #1e293b;
+}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+  <h2>Accounting</h2>
+</div>
+
+<div class="main">
+
+<h1>Dashboard</h1>
+
+<div class="cards">
+  <div class="card"><h3>Revenue</h3><p id="revenue">R 0</p></div>
+  <div class="card"><h3>Expenses</h3><p id="expenses">R 0</p></div>
+  <div class="card"><h3>Profit</h3><p id="profit">R 0</p></div>
+</div>
+
+<h2>Add Transaction</h2>
+
+<form onsubmit="addTransaction(event)">
+  <input type="date" id="date" required>
+  <input type="text" id="client" placeholder="Client" required>
+  <input type="number" id="amount" placeholder="Amount" required>
+
+  <select id="type">
+    <option value="income">Income</option>
+    <option value="expense">Expense</option>
+  </select>
+
+  <button type="submit">Add</button>
+</form>
+
+<h2>Transactions</h2>
+
+<table>
+<thead>
+<tr>
+<th>Date</th>
+<th>Client</th>
+<th>Amount</th>
+<th>Type</th>
+<th>Delete</th>
+</tr>
+</thead>
+<tbody id="tableBody"></tbody>
+</table>
+
+</div>
+
+<script>
+let transactions = JSON.parse(localStorage.getItem("transactions")) || [];
+
+function saveData(){
+  localStorage.setItem("transactions", JSON.stringify(transactions));
+}
+
+function render(){
+  let table = document.getElementById("tableBody");
+  table.innerHTML = "";
+
+  let revenue = 0;
+  let expenses = 0;
+
+  transactions.forEach((t, index)=>{
+    let row = `
+      <tr>
+        <td>${t.date}</td>
+        <td>${t.client}</td>
+        <td>R ${t.amount}</td>
+        <td>${t.type}</td>
+        <td><button onclick="deleteItem(${index})">X</button></td>
+      </tr>
+    `;
+    table.innerHTML += row;
+
+    if(t.type === "income"){
+      revenue += Number(t.amount);
+    } else {
+      expenses += Number(t.amount);
+    }
+  });
+
+  document.getElementById("revenue").innerText = "R " + revenue;
+  document.getElementById("expenses").innerText = "R " + expenses;
+  document.getElementById("profit").innerText = "R " + (revenue - expenses);
+}
+
+function addTransaction(e){
+  e.preventDefault();
+
+  let transaction = {
+    date: document.getElementById("date").value,
+    client: document.getElementById("client").value,
+    amount: document.getElementById("amount").value,
+    type: document.getElementById("type").value
+  };
+
+  transactions.push(transaction);
+  saveData();
+  render();
+
+  e.target.reset();
+}
+
+function deleteItem(index){
+  transactions.splice(index,1);
+  saveData();
+  render();
+}
+
+render();
+</script>
+
+</body>
+</html>
